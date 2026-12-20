@@ -24,6 +24,49 @@
   let currentSubtab = "explore";
   let quizState = null;
   let flyAnimId = null;
+  let activeVoiceAudio = null;
+  let activeVoiceBtn = null;
+  let activeVoiceDefaultHtml = "";
+
+  function stopVoiceClip() {
+    if (activeVoiceAudio) {
+      try {
+        activeVoiceAudio.pause();
+        activeVoiceAudio.currentTime = 0;
+      } catch (_) {}
+      activeVoiceAudio = null;
+    }
+    if (activeVoiceBtn) {
+      activeVoiceBtn.classList.remove("playing");
+      if (activeVoiceDefaultHtml) activeVoiceBtn.innerHTML = activeVoiceDefaultHtml;
+      activeVoiceBtn = null;
+      activeVoiceDefaultHtml = "";
+    }
+  }
+
+  function playVoiceClip(src, btnEl) {
+    if (!src) return;
+    if (activeVoiceBtn === btnEl && activeVoiceAudio) {
+      stopVoiceClip();
+      return;
+    }
+    stopVoiceClip();
+    if (SFX.isMuted()) {
+      SFX.toggleMute();
+      updateHUD();
+    }
+    const audio = new Audio(src);
+    activeVoiceAudio = audio;
+    activeVoiceBtn = btnEl;
+    activeVoiceDefaultHtml = btnEl ? btnEl.innerHTML : "";
+    if (btnEl) {
+      btnEl.classList.add("playing");
+      btnEl.innerHTML = "⏸ Stop Voice";
+    }
+    audio.addEventListener("ended", stopVoiceClip);
+    audio.addEventListener("error", stopVoiceClip);
+    audio.play().catch(stopVoiceClip);
+  }
 
   function loadState() {
     try {
@@ -284,6 +327,7 @@
   }
 
   function closeExpedition() {
+    stopVoiceClip();
     document.getElementById("expedition-modal").hidden = true;
     document.body.style.overflow = "";
     currentCiv = null;
@@ -322,6 +366,15 @@
       const vocabHtml = civ.vocab.map((v) => `<span class="vocab-chip">${v}</span>`).join("");
 
       body.innerHTML = `
+        ${
+          civ.voice && civ.voice.mentor
+            ? `<div class="mentor-voice-bar">
+                <button id="btn-play-mentor" class="voice-btn" type="button">🎙️ Hear ${civ.guest} Speak!</button>
+                <p class="mentor-voice-quote">“${civ.voice.mentorLine || civ.quote}”</p>
+              </div>`
+            : ""
+        }
+
         <div class="myth-card${busted ? " busted" : ""}" id="exp-myth-card">
           <span class="myth-kicker">${busted ? "REAL ENGINEERING TRUTH" : "HOLLYWOOD SAYS..."}</span>
           <p class="myth-claim">“${civ.myth.claim}”</p>
@@ -347,7 +400,14 @@
 
         <div class="flappy-note">
           <img src="assets/heroes/flappy.png" alt="Flappy">
-          <p><strong>Flappy’s Field Note:</strong> “${civ.flappyNote}”</p>
+          <div class="flappy-note-content">
+            <p><strong>Flappy’s Field Note:</strong> “${civ.flappyNote}”</p>
+            ${
+              civ.voice && civ.voice.flappy
+                ? `<button id="btn-play-flappy" class="voice-btn blue" type="button">🔊 Hear Flappy!</button>`
+                : ""
+            }
+          </div>
         </div>
 
         <div style="margin-top:20px; display:flex; justify-content:flex-end;">
@@ -365,6 +425,14 @@
           }
           renderExpeditionBody();
         });
+      }
+      const mentorBtn = document.getElementById("btn-play-mentor");
+      if (mentorBtn && civ.voice && civ.voice.mentor) {
+        mentorBtn.addEventListener("click", () => playVoiceClip(civ.voice.mentor, mentorBtn));
+      }
+      const flappyBtn = document.getElementById("btn-play-flappy");
+      if (flappyBtn && civ.voice && civ.voice.flappy) {
+        flappyBtn.addEventListener("click", () => playVoiceClip(civ.voice.flappy, flappyBtn));
       }
       document.getElementById("btn-go-quiz").addEventListener("click", () => {
         SFX.playClick();
@@ -984,10 +1052,18 @@
       <p style="margin:4px 0 8px; font-weight:800; color:var(--gold-dark);">${card.role} • ${card.era}</p>
       <p style="margin:0; font-weight:700; color:var(--ink);">${card.signatureFact}</p>
       <div class="card-detail-quote">“${card.quote}”</div>
-      <button class="btn-gold" id="btn-close-card-detail">Close Card</button>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        ${card.voice ? `<button class="voice-btn blue" id="btn-play-card-voice" type="button">🔊 Hear ${card.name} Speak!</button>` : ""}
+        <button class="btn-gold" id="btn-close-card-detail">Close Card</button>
+      </div>
     `;
     document.getElementById("card-detail-modal").hidden = false;
+    const cvBtn = document.getElementById("btn-play-card-voice");
+    if (cvBtn && card.voice) {
+      cvBtn.onclick = () => playVoiceClip(card.voice, cvBtn);
+    }
     document.getElementById("btn-close-card-detail").onclick = () => {
+      stopVoiceClip();
       document.getElementById("card-detail-modal").hidden = true;
     };
   }
@@ -1076,7 +1152,10 @@
       if (e.target.id === "expedition-modal") closeExpedition();
     });
     document.getElementById("card-detail-modal").addEventListener("click", (e) => {
-      if (e.target.id === "card-detail-modal") document.getElementById("card-detail-modal").hidden = true;
+      if (e.target.id === "card-detail-modal") {
+        stopVoiceClip();
+        document.getElementById("card-detail-modal").hidden = true;
+      }
     });
     document.getElementById("btn-close-cel").addEventListener("click", () => {
       document.getElementById("stamp-celebration").hidden = true;
@@ -1084,6 +1163,7 @@
 
     document.querySelectorAll(".exp-tab").forEach((tab) => {
       tab.addEventListener("click", () => {
+        stopVoiceClip();
         SFX.playClick();
         currentSubtab = tab.dataset.subtab;
         renderExpeditionSubtabs();

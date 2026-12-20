@@ -64,6 +64,12 @@ window.PASSPORT_DATA = {
       "plate": "assets/plates/egypt.jpg",
       "cutaway": "assets/cutaways/egypt.jpg",
       "portrait": "assets/heroes/egypt.png",
+      "voice": {
+        "flappy": "assets/audio/flappy_egypt.mp3",
+        "flappyLine": "A ROASTED MOUSE?! On your teeth?! I would rather chew on a cactus!",
+        "mentor": "assets/audio/mentor_egypt.mp3",
+        "mentorLine": "In Egypt, cats are sacred protectors of the home and earthly avatars of the goddess Bastet!"
+      },
       "myth": {
         "claim": "Aliens built the pyramids",
         "verdict": "BUSTED",
@@ -170,6 +176,12 @@ window.PASSPORT_DATA = {
       "plate": "assets/plates/greece.jpg",
       "cutaway": "assets/cutaways/greece.jpg",
       "portrait": "assets/heroes/greece.png",
+      "voice": {
+        "flappy": "assets/audio/flappy_greece.mp3",
+        "flappyLine": "Questioning everything until you find what is real? That is a superpower for the mind!",
+        "mentor": "assets/audio/mentor_greece.mp3",
+        "mentorLine": "Renowned? I know nothing, young travelers, except the humbling fact of my own ignorance!"
+      },
       "myth": {
         "claim": "Greek temples were always plain white marble",
         "verdict": "BUSTED",
@@ -272,6 +284,12 @@ window.PASSPORT_DATA = {
       "plate": "assets/plates/rome.jpg",
       "cutaway": "assets/cutaways/rome.jpg",
       "portrait": "assets/heroes/rome.png",
+      "voice": {
+        "flappy": "assets/audio/flappy_rome.mp3",
+        "flappyLine": "Getting fifty thousand people seated in fifteen minutes without traffic jams is pure logistical genius!",
+        "mentor": "assets/audio/mentor_rome.mp3",
+        "mentorLine": "Garum! Made by fermenting fish entrails in clay barrels under the blazing summer sun for months!"
+      },
       "myth": {
         "claim": "Gladiators fought to the death in every match",
         "verdict": "BUSTED",
@@ -372,6 +390,12 @@ window.PASSPORT_DATA = {
       "plate": "assets/plates/japan.jpg",
       "cutaway": "assets/cutaways/japan.jpg",
       "portrait": "assets/heroes/japan.png",
+      "voice": {
+        "flappy": "assets/audio/flappy_japan.mp3",
+        "flappyLine": "Samurai were expert horseback archers first?! History books really love the sword hype!",
+        "mentor": "assets/audio/mentor_japan.mp3",
+        "mentorLine": "We smelt iron sand in a clay tatara furnace over three days, producing pure jewel steel called tamahagane!"
+      },
       "myth": {
         "claim": "A katana could slice clean through iron armour",
         "verdict": "BUSTED",
@@ -476,6 +500,12 @@ window.PASSPORT_DATA = {
       "plate": "assets/plates/maya.jpg",
       "cutaway": "assets/cutaways/maya.jpg",
       "portrait": "assets/heroes/maya.png",
+      "voice": {
+        "flappy": "assets/audio/flappy_maya.mp3",
+        "flappyLine": "High astronomer of the stars! Can you tell us why the Maya had three different calendars running at once?",
+        "mentor": "assets/audio/mentor_maya.mp3",
+        "mentorLine": "Cacao beans are the sacred gift of the gods — so precious that thirty beans could purchase an embroidered rabbit-fur cloak!"
+      },
       "myth": {
         "claim": "The Maya calendar predicted the world would end in 2012",
         "verdict": "BUSTED",
@@ -582,6 +612,12 @@ window.PASSPORT_DATA = {
       "plate": "assets/plates/babylon.jpg",
       "cutaway": "assets/cutaways/babylon.jpg",
       "portrait": "assets/heroes/babylon.png",
+      "voice": {
+        "flappy": "assets/audio/flappy_babylon.mp3",
+        "flappyLine": "A whole city as one sentence! Most people just carve their initials in a tree.",
+        "mentor": "assets/audio/mentor_babylon.mp3",
+        "mentorLine": "The laws of King Hammurabi. He set them down twelve hundred years before I was born, and we still read them."
+      },
       "myth": {
         "claim": "Hammurabi built the Ishtar Gate and Hanging Gardens",
         "verdict": "BUSTED",
@@ -687,6 +723,12 @@ window.PASSPORT_DATA = {
       "plate": "assets/plates/vikings.jpg",
       "cutaway": "assets/cutaways/vikings.jpg",
       "portrait": "assets/heroes/vikings.png",
+      "voice": {
+        "flappy": "assets/audio/flappy_vikings.mp3",
+        "flappyLine": "Naming your sword so you can yell at it properly. That is honestly excellent reasoning.",
+        "mentor": "assets/audio/mentor_vikings.mp3",
+        "mentorLine": "One metre, no more. We cross the open sea and then row the same ship up a river until it grounds on sand."
+      },
       "myth": {
         "claim": "Vikings wore horned helmets into battle",
         "verdict": "BUSTED",
@@ -788,6 +830,12 @@ window.PASSPORT_DATA = {
       "plate": "assets/plates/china.jpg",
       "cutaway": "assets/cutaways/china.jpg",
       "portrait": "assets/heroes/china.png",
+      "voice": {
+        "flappy": "assets/audio/flappy_china.mp3",
+        "flappyLine": "Interchangeable parts?! Europe does not work that out for another two thousand years!",
+        "mentor": "assets/audio/mentor_china.mp3",
+        "mentorLine": "They will be buried with the Emperor to guard him in the next world. A ruler needs an army there as much as here."
+      },
       "myth": {
         "claim": "The Great Wall is visible from the Moon with the naked eye",
         "verdict": "BUSTED",
@@ -889,6 +937,12 @@ window.PASSPORT_DATA = {
       "plate": "assets/plates/indus.jpg",
       "cutaway": "assets/cutaways/indus.jpg",
       "portrait": "assets/heroes/indus.png",
+      "voice": {
+        "flappy": "assets/audio/flappy_indus.mp3",
+        "flappyLine": "Every brick the same size across the whole city?! Somebody here really likes things tidy.",
+        "mentor": "assets/audio/mentor_indus.mp3",
+        "mentorLine": "The washing room. The floor falls toward one corner, and the water leaves through the wall into the street drain."
+      },
       "myth": {
         "claim": "Ancient cities were all filthy, chaotic, and unplumbed",
         "verdict": "BUSTED",
@@ -991,6 +1045,12 @@ window.PASSPORT_DATA = {
       "plate": "assets/plates/persia.jpg",
       "cutaway": "assets/cutaways/persia.jpg",
       "portrait": "assets/heroes/persia.png",
+      "voice": {
+        "flappy": "assets/audio/flappy_persia.mp3",
+        "flappyLine": "It looks like something enormous walked through and kept tripping over. Please tell me that is not the answer.",
+        "mentor": "assets/audio/mentor_persia.mp3",
+        "mentorLine": "The tower on the roof catches the wind and pushes it down over the water channel. The house breathes."
+      },
       "myth": {
         "claim": "Underground water in dry deserts was an untraceable natural miracle",
         "verdict": "BUSTED",
@@ -1092,6 +1152,12 @@ window.PASSPORT_DATA = {
       "plate": "assets/plates/inca.jpg",
       "cutaway": "assets/cutaways/inca.jpg",
       "portrait": "assets/heroes/inca.png",
+      "voice": {
+        "flappy": "assets/audio/flappy_inca.mp3",
+        "flappyLine": "Earthquake-proof stones AND bendy grass bridges. Everything up here refuses to stay rigid.",
+        "mentor": "assets/audio/mentor_inca.mp3",
+        "mentorLine": "When the earth trembles, stiff walls crack and tumble. Unmortared stones dance slightly in an earthquake, then settle right back into place."
+      },
       "myth": {
         "claim": "Grass ropes could never hold heavy loads across deep mountain gorges",
         "verdict": "BUSTED",
@@ -1193,6 +1259,12 @@ window.PASSPORT_DATA = {
       "plate": "assets/plates/polynesia.jpg",
       "cutaway": "assets/cutaways/polynesia.jpg",
       "portrait": "assets/heroes/polynesia.png",
+      "voice": {
+        "flappy": "assets/audio/flappy_polynesia.mp3",
+        "flappyLine": "Hey! Wait a minute — why are those white fairy terns flying straight past us at dusk?!",
+        "mentor": "assets/audio/mentor_polynesia.mp3",
+        "mentorLine": "Nobody crosses three thousand kilometres against prevailing easterly winds by accident! Our ancestors sailed into the wind first so they always had a safe wind home."
+      },
       "myth": {
         "claim": "Ancient Pacific islands were discovered only by accidental storm drift",
         "verdict": "BUSTED",
@@ -1294,6 +1366,12 @@ window.PASSPORT_DATA = {
       "plate": "assets/plates/mali.jpg",
       "cutaway": "assets/cutaways/mali.jpg",
       "portrait": "assets/heroes/mali.png",
+      "voice": {
+        "flappy": "assets/audio/flappy_mali.mp3",
+        "flappyLine": "Living walls that heal themselves AND double as bird perches?! Tell me more immediately.",
+        "mentor": "assets/audio/mentor_mali.mp3",
+        "mentorLine": "Every scholar depends on dry, stable air. Good architecture protects ideas for centuries."
+      },
       "myth": {
         "claim": "Mud-brick buildings are weak temporary shelters built for lack of stone",
         "verdict": "BUSTED",
@@ -1395,6 +1473,12 @@ window.PASSPORT_DATA = {
       "plate": "assets/plates/aztec.jpg",
       "cutaway": "assets/cutaways/aztec.jpg",
       "portrait": "assets/heroes/aztec.png",
+      "voice": {
+        "flappy": "assets/audio/flappy_aztec.mp3",
+        "flappyLine": "Pre-packaged mud-brownie starter pots! Zero wasted field days while seeds wake up.",
+        "mentor": "assets/audio/mentor_aztec.mp3",
+        "mentorLine": "Finally — plant skinny ahuejote willow saplings tightly around every rim. Their straight roots punch deep into the lake floor like living wooden rebar!"
+      },
       "myth": {
         "claim": "Aztec chinampas floated loosely across Lake Texcoco like drifting rafts",
         "verdict": "BUSTED",
@@ -1498,6 +1582,12 @@ window.PASSPORT_DATA = {
       "plate": "assets/plates/korea.jpg",
       "cutaway": "assets/cutaways/korea.jpg",
       "portrait": "assets/heroes/korea.png",
+      "voice": {
+        "flappy": "assets/audio/flappy_korea.mp3",
+        "flappyLine": "Seventy-eight years BEFORE Europe?! History textbooks definitely owe Korea a giant gold star.",
+        "mentor": "assets/audio/mentor_korea.mp3",
+        "mentorLine": "Above: twin clay molds press hollow letter cavities connected by a central pouring tree — casting dozens of matching copper-tin bronze characters from a single fiery ladle."
+      },
       "myth": {
         "claim": "Movable metal printing type was invented for the first time in 1450s Europe",
         "verdict": "BUSTED",
@@ -1590,7 +1680,9 @@ window.PASSPORT_DATA = {
       "signatureFact": "Asks the sharp engineering questions every curious kid is wondering!",
       "quote": "Wait — if they didn't have engines, how did they actually pull THAT off?",
       "color": "#f4be4a",
-      "image": "assets/heroes/leila.png"
+      "image": "assets/heroes/leila.png",
+      "voice": "assets/audio/leila_host.mp3",
+      "voiceLine": "Imhotep, how did your astronomers align all four corners of the Great Pyramid with such jaw-dropping precision?"
     },
     {
       "id": "flappy",
@@ -1603,7 +1695,9 @@ window.PASSPORT_DATA = {
       "signatureFact": "Flies across 4,100 years of history delivering comedy and bird's-eye facts!",
       "quote": "Movies lied again! Good thing I brought my compass and extra feathers.",
       "color": "#4fb3ff",
-      "image": "assets/heroes/flappy.png"
+      "image": "assets/heroes/flappy.png",
+      "voice": "assets/audio/flappy_host.mp3",
+      "voiceLine": "A ROASTED MOUSE?! On your teeth?! I would rather chew on a cactus!"
     },
     {
       "id": "egypt",
@@ -1616,7 +1710,9 @@ window.PASSPORT_DATA = {
       "signatureFact": "4,500 — years before today",
       "quote": "Measure by the stars, move with wet sand, and stone rises like sunlight.",
       "color": "#f4be4a",
-      "image": "assets/heroes/egypt.png"
+      "image": "assets/heroes/egypt.png",
+      "voice": "assets/audio/mentor_egypt.mp3",
+      "voiceLine": "In Egypt, cats are sacred protectors of the home and earthly avatars of the goddess Bastet!"
     },
     {
       "id": "greece",
@@ -1629,7 +1725,9 @@ window.PASSPORT_DATA = {
       "signatureFact": "30 — bronze gears in the Antikythera mechanism",
       "quote": "A clever question opens more doors than a thousand loud guesses.",
       "color": "#60b2f0",
-      "image": "assets/heroes/greece.png"
+      "image": "assets/heroes/greece.png",
+      "voice": "assets/audio/mentor_greece.mp3",
+      "voiceLine": "Renowned? I know nothing, young travelers, except the humbling fact of my own ignorance!"
     },
     {
       "id": "rome",
@@ -1642,7 +1740,9 @@ window.PASSPORT_DATA = {
       "signatureFact": "50,000 — seated in fifteen minutes",
       "quote": "Strength comes from sharing the load — that is the whole secret of the arch.",
       "color": "#e06256",
-      "image": "assets/heroes/rome.png"
+      "image": "assets/heroes/rome.png",
+      "voice": "assets/audio/mentor_rome.mp3",
+      "voiceLine": "Garum! Made by fermenting fish entrails in clay barrels under the blazing summer sun for months!"
     },
     {
       "id": "japan",
@@ -1655,7 +1755,9 @@ window.PASSPORT_DATA = {
       "signatureFact": "32,000 — layers in a folded blade",
       "quote": "Patience bends heat and clay into balance; rushing breaks even the finest steel.",
       "color": "#e87286",
-      "image": "assets/heroes/japan.png"
+      "image": "assets/heroes/japan.png",
+      "voice": "assets/audio/mentor_japan.mp3",
+      "voiceLine": "We smelt iron sand in a clay tatara furnace over three days, producing pure jewel steel called tamahagane!"
     },
     {
       "id": "maya",
@@ -1668,7 +1770,9 @@ window.PASSPORT_DATA = {
       "signatureFact": "365 — steps on El Castillo - one per day",
       "quote": "Zero is not nothing — zero is the doorway that lets numbers reach the sky.",
       "color": "#4cc48a",
-      "image": "assets/heroes/maya.png"
+      "image": "assets/heroes/maya.png",
+      "voice": "assets/audio/mentor_maya.mp3",
+      "voiceLine": "Cacao beans are the sacred gift of the gods — so precious that thirty beans could purchase an embroidered rabbit-fur cloak!"
     },
     {
       "id": "babylon",
@@ -1681,7 +1785,9 @@ window.PASSPORT_DATA = {
       "signatureFact": "200,000 — citizens of Babylon in 575 BCE",
       "quote": "Carve the laws in public stone so fairness stands where every citizen can read it.",
       "color": "#4292e0",
-      "image": "assets/heroes/babylon.png"
+      "image": "assets/heroes/babylon.png",
+      "voice": "assets/audio/mentor_babylon.mp3",
+      "voiceLine": "The laws of King Hammurabi. He set them down twelve hundred years before I was born, and we still read them."
     },
     {
       "id": "vikings",
@@ -1694,7 +1800,9 @@ window.PASSPORT_DATA = {
       "signatureFact": "1,000 — years into the cold North Atlantic past",
       "quote": "A ship that bends with the wave will outlast a ship that fights the sea.",
       "color": "#7ec6de",
-      "image": "assets/heroes/vikings.png"
+      "image": "assets/heroes/vikings.png",
+      "voice": "assets/audio/mentor_vikings.mp3",
+      "voiceLine": "One metre, no more. We cross the open sea and then row the same ship up a river until it grounds on sand."
     },
     {
       "id": "china",
@@ -1707,7 +1815,9 @@ window.PASSPORT_DATA = {
       "signatureFact": "300,000 — workers building the Great Wall defenses",
       "quote": "When every workshop shares one mold, a thousand hands work like one mind.",
       "color": "#e88042",
-      "image": "assets/heroes/china.png"
+      "image": "assets/heroes/china.png",
+      "voice": "assets/audio/mentor_china.mp3",
+      "voiceLine": "They will be buried with the Emperor to guard him in the next world. A ruler needs an army there as much as here."
     },
     {
       "id": "indus",
@@ -1720,7 +1830,9 @@ window.PASSPORT_DATA = {
       "signatureFact": "5,000,000 — people across the Indus Valley civilization",
       "quote": "A great city is measured by clean water flowing to every house, not golden statues.",
       "color": "#5cc6b4",
-      "image": "assets/heroes/indus.png"
+      "image": "assets/heroes/indus.png",
+      "voice": "assets/audio/mentor_indus.mp3",
+      "voiceLine": "The washing room. The floor falls toward one corner, and the water leaves through the wall into the street drain."
     },
     {
       "id": "persia",
@@ -1733,7 +1845,9 @@ window.PASSPORT_DATA = {
       "signatureFact": "2,500 — years of gravity-fed qanat tunnels",
       "quote": "Water must walk, never run — guide it gently beneath the sun and deserts bloom.",
       "color": "#eeae52",
-      "image": "assets/heroes/persia.png"
+      "image": "assets/heroes/persia.png",
+      "voice": "assets/audio/mentor_persia.mp3",
+      "voiceLine": "The tower on the roof catches the wind and pushes it down over the water channel. The house breathes."
     },
     {
       "id": "inca",
@@ -1746,7 +1860,9 @@ window.PASSPORT_DATA = {
       "signatureFact": "40,000 km — of Inca mountain highway across the Andes",
       "quote": "One blade of grass snaps in the wind; twisted together, a valley holds strong.",
       "color": "#de6c48",
-      "image": "assets/heroes/inca.png"
+      "image": "assets/heroes/inca.png",
+      "voice": "assets/audio/mentor_inca.mp3",
+      "voiceLine": "When the earth trembles, stiff walls crack and tumble. Unmortared stones dance slightly in an earthquake, then settle right back into place."
     },
     {
       "id": "polynesia",
@@ -1759,7 +1875,9 @@ window.PASSPORT_DATA = {
       "signatureFact": "3,000 km — of open Pacific navigated without instruments",
       "quote": "The ocean is never empty — it is a living map written in stars, swells, and wings.",
       "color": "#42c4e4",
-      "image": "assets/heroes/polynesia.png"
+      "image": "assets/heroes/polynesia.png",
+      "voice": "assets/audio/mentor_polynesia.mp3",
+      "voiceLine": "Nobody crosses three thousand kilometres against prevailing easterly winds by accident! Our ancestors sailed into the wind first so they always had a safe wind home."
     },
     {
       "id": "mali",
@@ -1772,7 +1890,9 @@ window.PASSPORT_DATA = {
       "signatureFact": "20 m — sculpted earth towers at the Great Mosque of Djenné",
       "quote": "When four thousand neighbours mend one wall together, the earth breathes for centuries.",
       "color": "#d4a65e",
-      "image": "assets/heroes/mali.png"
+      "image": "assets/heroes/mali.png",
+      "voice": "assets/audio/mentor_mali.mp3",
+      "voiceLine": "Every scholar depends on dry, stable air. Good architecture protects ideas for centuries."
     },
     {
       "id": "aztec",
@@ -1785,7 +1905,9 @@ window.PASSPORT_DATA = {
       "signatureFact": "200,000 — residents fed beside Lake Texcoco",
       "quote": "Anchor the soil with living roots, and the lake feeds an entire city.",
       "color": "#4ec686",
-      "image": "assets/heroes/aztec.png"
+      "image": "assets/heroes/aztec.png",
+      "voice": "assets/audio/mentor_aztec.mp3",
+      "voiceLine": "Finally — plant skinny ahuejote willow saplings tightly around every rim. Their straight roots punch deep into the lake floor like living wooden rebar!"
     },
     {
       "id": "korea",
@@ -1798,7 +1920,9 @@ window.PASSPORT_DATA = {
       "signatureFact": "78 yrs — before Gutenberg: Korean metal type (Jikji)",
       "quote": "Shape every letter like the voice itself, and knowledge belongs to everyone.",
       "color": "#a686e8",
-      "image": "assets/heroes/korea.png"
+      "image": "assets/heroes/korea.png",
+      "voice": "assets/audio/mentor_korea.mp3",
+      "voiceLine": "Above: twin clay molds press hollow letter cavities connected by a central pouring tree — casting dozens of matching copper-tin bronze characters from a single fiery ladle."
     }
   ],
   "mythBlitz": [
