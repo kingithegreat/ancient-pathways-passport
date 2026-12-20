@@ -1,0 +1,22 @@
+{
+  "name": "Ancient Pathways — Explorer Passport",
+  "short_name": "Explorer Passport",
+  "description": "Explore 15 ancient civilizations with Leila & Flappy, bust myths, collect digital stamps, play history mini-games, and print your official certificate!",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#182032",
+  "theme_color": "#182032",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "assets/heroes/flappy_fly.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/heroes/flappy.png",
+      "sizes": "420x420",
+      "type": "image/png"
+    }
+  ]
+}

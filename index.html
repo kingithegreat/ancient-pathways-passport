@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#182032">
+  <meta name="description" content="Explore 15 ancient civilizations with Leila & Flappy! Bust myths, collect passport stamps, play history mini-games, unlock 17 hero cards, and print your official certificate.">
+  <title>Ancient Pathways — Leila &amp; Flappy Explorer Passport</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="assets/heroes/flappy_fly.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- TOP EXPLORER HEADER -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand" id="brand-home" role="button" tabindex="0" aria-label="Go to World Map">
+        <img src="assets/heroes/flappy_fly.png" alt="Flappy the bluebird" class="brand-mascot">
+        <div class="brand-text">
+          <div class="brand-kicker">LEILA &amp; FLAPPY</div>
+          <h1 class="brand-title">Explorer Passport</h1>
+        </div>
+      </div>
+
+      <div class="explorer-hud">
+        <button id="btn-edit-name" class="hud-chip hud-name" title="Change your Explorer Name">
+          <span class="hud-icon" aria-hidden="true">🧭</span>
+          <span id="hud-explorer-name">Young Explorer</span>
+          <span class="hud-edit" aria-hidden="true">✎</span>
+        </button>
+
+        <div class="hud-chip hud-rank" title="Current Explorer Rank">
+          <span class="hud-icon" aria-hidden="true">🏅</span>
+          <span id="hud-rank-title">Curious Hatchling</span>
+        </div>
+
+        <div class="hud-chip hud-stamps" title="Passport Stamps Collected">
+          <span class="hud-icon" aria-hidden="true">STAMP</span>
+          <strong id="hud-stamp-count">0 / 15</strong>
+        </div>
+
+        <div class="hud-chip hud-stars" title="Explorer Stars Earned">
+          <span class="hud-icon" aria-hidden="true">★</span>
+          <strong id="hud-star-count">0</strong>
+        </div>
+
+        <button id="btn-sound-toggle" class="hud-icon-btn" aria-label="Toggle sound effects" title="Toggle sound effects">
+          <span id="sound-icon">🔊</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="header-progress-track" aria-hidden="true">
+      <div class="header-progress-fill" id="header-progress-fill"></div>
+    </div>
+
+    <nav class="main-nav" aria-label="Passport Sections">
+      <button class="nav-tab active" data-tab="map"><span class="tab-emoji" aria-hidden="true">🗺️</span><span>World Map</span></button>
+      <button class="nav-tab" data-tab="stamps"><span class="tab-emoji" aria-hidden="true">📘</span><span>Stamp Book</span></button>
+      <button class="nav-tab" data-tab="games"><span class="tab-emoji" aria-hidden="true">🎮</span><span>Mini-Games</span></button>
+      <button class="nav-tab" data-tab="cards"><span class="tab-emoji" aria-hidden="true">🃏</span><span>Hero Cards</span></button>
+      <button class="nav-tab" data-tab="certificate"><span class="tab-emoji" aria-hidden="true">🎓</span><span>My Certificate</span></button>
+    </nav>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="app-main">
+    <!-- TAB 1: INTERACTIVE WORLD ATLAS -->
+    <section id="tab-map" class="tab-panel active" aria-labelledby="map-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="map-heading" class="section-title">Choose Your Next Time Leap!</h2>
+          <p class="section-subtitle">Tap any glowing pin on the atlas to fly with Flappy, bust a movie myth, and earn its passport stamp.</p>
+        </div>
+        <div class="filter-pills" id="map-season-filters" role="group" aria-label="Filter by season">
+          <button class="pill active" data-season="all">All 15</button>
+          <button class="pill" data-season="1">Season 1</button>
+          <button class="pill" data-season="2">Season 2</button>
+          <button class="pill" data-season="3">Season 3</button>
+        </div>
+      </div>
+
+      <div class="atlas-frame">
+        <div class="atlas-stage" id="atlas-stage">
+          <img src="assets/world_map.jpg" alt="Illustrated antique world map with 15 ancient civilizations" class="atlas-bg" draggable="false">
+          <svg id="atlas-flight-svg" class="atlas-flight-svg" viewBox="0 0 1000 562.5" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <filter id="arc-glow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="3.5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+            <path id="flight-arc-shadow" d="" fill="none" stroke="rgba(24,32,50,0.5)" stroke-width="7" stroke-linecap="round" opacity="0" />
+            <path id="flight-arc-path" d="" fill="none" stroke="#ffd866" stroke-width="4.5" stroke-dasharray="10 8" stroke-linecap="round" filter="url(#arc-glow)" opacity="0" />
+            <circle id="origin-beacon" cx="468" cy="160.3" r="8" fill="#5ce0d2" stroke="#182032" stroke-width="3" />
+          </svg>
+          <div class="origin-tag" id="origin-tag" title="The Time Attic (2026 CE)">
+            <span>🏠 Time Attic</span>
+          </div>
+          <img id="flying-flappy" src="assets/heroes/flappy_fly.png" alt="" class="flying-flappy" aria-hidden="true">
+          <div id="atlas-pins-layer" class="atlas-pins-layer"></div>
+        </div>
+      </div>
+
+      <div class="quick-expedition-bar">
+        <div class="quick-host">
+          <img src="assets/heroes/leila.png" alt="Leila" class="quick-leila">
+          <div>
+            <strong>Next Unexplored Stop:</strong>
+            <span id="next-stop-label">Ancient Egypt (2500 BCE)</span>
+          </div>
+        </div>
+        <button id="btn-fly-next" class="btn-gold">Fly There Now! ✈️</button>
+      </div>
+
+      <div class="civ-card-grid" id="map-civ-strip" aria-label="Quick Civilization Launcher"></div>
+    </section>
+
+    <!-- TAB 2: STAMP BOOK -->
+    <section id="tab-stamps" class="tab-panel" aria-labelledby="stamps-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="stamps-heading" class="section-title">Official Time-Traveler Stamp Book</h2>
+          <p class="section-subtitle">Pass each civilization's 3-question quiz (2 out of 3 right) to ink its permanent seal inside your passport.</p>
+        </div>
+        <div class="stamp-summary-badge" id="stamp-book-badge">0 / 15 Verified</div>
+      </div>
+
+      <div class="passport-book" id="passport-book-container"></div>
+    </section>
+
+    <!-- TAB 3: MINI-GAMES HUB -->
+    <section id="tab-games" class="tab-panel" aria-labelledby="games-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="games-heading" class="section-title">Explorer Arcade — Mini-Games</h2>
+          <p class="section-subtitle">Play fast history challenges to rack up extra Explorer Stars and sharpen your time-travel instincts!</p>
+        </div>
+      </div>
+
+      <div class="game-selector-grid" id="game-selector">
+        <button class="game-tile" data-game="blitz">
+          <div class="game-tile-icon" aria-hidden="true">💥</div>
+          <h3>Myth Buster Blitz</h3>
+          <p>6 rapid-fire statements: can you tell Hollywood Myths apart from Real Engineering History?</p>
+          <span class="game-tile-cta">Play Blitz →</span>
+        </button>
+        <button class="game-tile" data-game="timeline">
+          <div class="game-tile-icon" aria-hidden="true">⏳</div>
+          <h3>Time-Hop Sorter</h3>
+          <p>Tap 4 civilizations in order from <strong>Oldest (BCE)</strong> to <strong>Newest (CE)</strong> to lock the time machine!</p>
+          <span class="game-tile-cta">Play Sorter →</span>
+        </button>
+        <button class="game-tile" data-game="engineer">
+          <div class="game-tile-icon" aria-hidden="true">🛠️</div>
+          <h3>Who Built It?</h3>
+          <p>Match amazing ancient feats and records to the real mentor portrait who engineered them.</p>
+          <span class="game-tile-cta">Play Match →</span>
+        </button>
+      </div>
+
+      <div id="game-arena" class="game-arena" hidden></div>
+    </section>
+
+    <!-- TAB 4: 17-HERO COLLECTOR CARDS -->
+    <section id="tab-cards" class="tab-panel" aria-labelledby="cards-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="cards-heading" class="section-title">17-Hero Collector Deck</h2>
+          <p class="section-subtitle">Leila and Flappy start unlocked! Earn each civilization's stamp to reveal its ancient master engineer.</p>
+        </div>
+        <div class="filter-pills" id="card-filters" role="group" aria-label="Filter collector cards">
+          <button class="pill active" data-filter="all">All 17</button>
+          <button class="pill" data-filter="unlocked">Unlocked</button>
+          <button class="pill" data-filter="locked">Locked</button>
+        </div>
+      </div>
+
+      <div class="hero-cards-grid" id="hero-cards-grid"></div>
+    </section>
+
+    <!-- TAB 5: OFFICIAL CERTIFICATE -->
+    <section id="tab-certificate" class="tab-panel" aria-labelledby="cert-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="cert-heading" class="section-title">Your Official Explorer Certificate</h2>
+          <p class="section-subtitle">Type your name below to personalize your printable diploma — it updates automatically as you earn stamps!</p>
+        </div>
+      </div>
+
+      <div class="cert-controls-bar">
+        <label class="cert-name-label" for="cert-name-input">
+          Explorer Name
+          <input id="cert-name-input" type="text" maxlength="32" placeholder="Enter your name..." autocomplete="off">
+        </label>
+        <div class="cert-actions">
+          <button id="btn-download-cert" class="btn-gold">Download PNG ⬇️</button>
+          <button id="btn-print-cert" class="btn-teal">Print Diploma 🖨️</button>
+        </div>
+      </div>
+
+      <p class="cert-progress-note" id="cert-progress-note"></p>
+
+      <div class="cert-preview-shell">
+        <canvas id="certificate-canvas" width="2400" height="1700" aria-label="Personalized Ancient Pathways Explorer Certificate"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER WITH SUBTLE PARENT/TEACHER TOOLS -->
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <span><strong>Ancient Pathways</strong> · Leila &amp; Flappy Academy · Works Offline</span>
+      <div class="footer-tools">
+        <button id="btn-toggle-parent" class="link-btn">Parent / Teacher Tools ▾</button>
+      </div>
+    </div>
+    <div id="parent-drawer" class="parent-drawer" hidden>
+      <div class="parent-drawer-inner">
+        <p><strong>Classroom &amp; Preview Controls:</strong> Use Demo Mode to preview all 15 stamps, unlocked hero cards, and the Master Time-Traveler certificate instantly.</p>
+        <div class="parent-btns">
+          <button id="btn-demo-unlock" class="btn-teal-sm">Demo Mode: Unlock All 15 Stamps</button>
+          <button id="btn-reset-progress" class="btn-coral-sm">Reset Progress</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- EXPEDITION MODAL -->
+  <div id="expedition-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="exp-title" hidden>
+    <div class="expedition-dialog">
+      <button id="btn-close-exp" class="modal-close" aria-label="Close expedition">✕</button>
+
+      <div class="exp-hero-banner" id="exp-hero-banner">
+        <img id="exp-plate-img" src="" alt="" class="exp-plate-img">
+        <div class="exp-hero-scrim"></div>
+        <div class="exp-hero-info">
+          <div class="exp-pills" id="exp-pills"></div>
+          <h2 id="exp-title" class="exp-title"></h2>
+          <p id="exp-region" class="exp-region"></p>
+        </div>
+        <img id="exp-mentor-img" src="" alt="" class="exp-mentor-img">
+      </div>
+
+      <div class="exp-subtabs" role="tablist">
+        <button class="exp-tab active" data-subtab="explore" role="tab">🔍 Explore &amp; Bust Myth</button>
+        <button class="exp-tab" data-subtab="quiz" role="tab">📝 Stamp Quiz (3 Qs)</button>
+        <button class="exp-tab" data-subtab="lab" role="tab">🧪 Hands-On STEM Lab</button>
+      </div>
+
+      <div class="exp-body" id="exp-body"></div>
+    </div>
+  </div>
+
+  <!-- HERO CARD DETAIL MODAL -->
+  <div id="card-detail-modal" class="modal-backdrop" role="dialog" aria-modal="true" hidden>
+    <div class="card-detail-dialog" id="card-detail-content"></div>
+  </div>
+
+  <!-- STAMP CELEBRATION TOAST / OVERLAY -->
+  <div id="stamp-celebration" class="modal-backdrop" role="dialog" aria-modal="true" hidden>
+    <div class="celebration-dialog">
+      <div class="cel-kicker">NEW PASSPORT STAMP EARNED!</div>
+      <div id="cel-stamp-slot" class="cel-stamp-slot"></div>
+      <h2 id="cel-title" class="cel-title"></h2>
+      <p id="cel-subtitle" class="cel-subtitle"></p>
+      <div class="cel-reward-pill">+100 Explorer Stars &amp; Hero Card Unlocked!</div>
+      <button id="btn-close-cel" class="btn-gold">Awesome! Keep Exploring ✨</button>
+    </div>
+  </div>
+
+  <!-- EXPLORER NAME MODAL -->
+  <div id="name-modal" class="modal-backdrop" role="dialog" aria-modal="true" hidden>
+    <div class="name-dialog">
+      <img src="assets/heroes/leila.png" alt="Leila" class="name-dialog-leila">
+      <h2>Welcome, Explorer!</h2>
+      <p>What name should we stamp onto your Passport &amp; Official Certificate?</p>
+      <form id="name-form">
+        <input id="name-modal-input" type="text" maxlength="32" placeholder="Your first name or team name" required>
+        <button type="submit" class="btn-gold">Start My Adventure! 🧭</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CONFIRM RESET MODAL -->
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" hidden>
+    <div class="name-dialog">
+      <h2>Reset All Progress?</h2>
+      <p>This clears all earned stamps, busted myths, stars, and lab checklists saved in this browser.</p>
+      <div class="parent-btns" style="justify-content:center;">
+        <button id="btn-cancel-reset" class="btn-teal-sm">Keep My Stamps</button>
+        <button id="btn-confirm-reset" class="btn-coral-sm">Yes, Reset Everything</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/passport_data.js"></script>
+  <script src="sfx.js"></script>
+  <script src="stamps.js"></script>
+  <script src="certificate.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
