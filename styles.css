@@ -1910,6 +1910,7 @@ button, input {
     background: #fff !important;
   }
   .app-header,
+  .session-bar,
   .app-footer,
   .panel-header,
   .cert-controls-bar,
@@ -1937,4 +1938,424 @@ button, input {
     height: auto !important;
     border-radius: 0;
   }
+}
+
+
+/* ===== v4 UX: DAILY SESSION BAR, STATUS LEGEND, DISCOVERY FILTERS ===== */
+:root {
+  --st-done: #2c9f68;
+  --st-done-bg: #e3f6ea;
+  --st-progress: #1f6fe0;
+  --st-progress-bg: #e4efff;
+  --st-new: #7d8796;
+  --st-new-bg: #eceef2;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0);
+  white-space: nowrap; border: 0;
+}
+
+.session-bar {
+  background: linear-gradient(135deg, #fff8e6 0%, #fdeed0 55%, #e6f6f3 100%);
+  border-bottom: 3px solid var(--gold);
+  box-shadow: 0 6px 18px rgba(16, 22, 36, 0.12);
+}
+
+.session-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.session-leila {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  flex: 0 0 auto;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.18));
+}
+
+.session-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.session-kicker {
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: var(--gold-dark);
+}
+
+.session-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--navy);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.session-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.session-step,
+.session-stat {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: #fffdf8;
+  border: 1.5px solid var(--parchment-3);
+  color: var(--ink);
+}
+
+.session-step {
+  background: var(--st-progress-bg);
+  border-color: var(--st-progress);
+  color: #12479a;
+}
+
+.session-steps {
+  display: flex;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.session-step-dot {
+  width: 34px;
+  height: 8px;
+  border-radius: 999px;
+  background: #d9d2c2;
+  border: 1px solid #bdb39e;
+}
+
+.session-step-dot.filled {
+  background: var(--st-done);
+  border-color: #1f7a4e;
+}
+
+.session-step-dot.current {
+  background: var(--st-progress);
+  border-color: #12479a;
+}
+
+.btn-continue {
+  flex: 0 0 auto;
+  min-height: 56px;
+  min-width: 190px;
+  padding: 12px 26px;
+  border-radius: 999px;
+  border: 3px solid var(--navy);
+  background: linear-gradient(180deg, #3b86f0 0%, var(--st-progress) 100%);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.15rem;
+  cursor: pointer;
+  box-shadow: 0 5px 0 var(--navy);
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+
+.btn-continue:hover,
+.btn-continue:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 var(--navy);
+}
+
+.btn-continue:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--navy);
+}
+
+/* Status legend */
+.status-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+
+.legend-title {
+  font-weight: 900;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+.legend-pill,
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px 4px 5px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  border: 2px solid transparent;
+}
+
+.status-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 0.78rem;
+  font-weight: 900;
+  line-height: 1;
+  color: #fff;
+  flex: 0 0 auto;
+}
+
+.st-done { background: var(--st-done-bg); border-color: var(--st-done); color: #1c6b45; }
+.st-done .status-icon { background: var(--st-done); border-radius: 6px; }
+.st-progress { background: var(--st-progress-bg); border-color: var(--st-progress); color: #12479a; }
+.st-progress .status-icon { background: var(--st-progress); }
+.st-new { background: var(--st-new-bg); border-color: #a7afbb; color: #4b5563; }
+.st-new .status-icon { background: var(--st-new); }
+
+/* Discovery bar */
+.discovery-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 253, 248, 0.85);
+  border: 2px solid var(--parchment-3);
+}
+
+.discovery-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 1 1 420px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 48px;
+  padding: 6px 14px 6px 8px;
+  border-radius: 999px;
+  border: 2.5px solid var(--parchment-3);
+  background: #fffdf8;
+  color: var(--navy);
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.chip .status-icon { width: 24px; height: 24px; }
+.chip-progress .status-icon { background: var(--st-progress); color: #fff; }
+.chip-done .status-icon { background: var(--st-done); color: #fff; border-radius: 6px; }
+.chip-new .status-icon { background: var(--st-new); color: #fff; }
+
+.chip-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--parchment-2);
+  font-size: 0.78rem;
+}
+
+.chip.active {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: var(--gold-bright);
+}
+
+.chip.active .chip-count {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.chip:focus-visible,
+.discovery-search input:focus-visible,
+.btn-continue:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.discovery-search {
+  position: relative;
+  flex: 1 1 240px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.discovery-search .search-icon {
+  position: absolute;
+  left: 14px;
+  pointer-events: none;
+}
+
+.discovery-search input {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 14px 8px 42px;
+  border-radius: 999px;
+  border: 2.5px solid var(--parchment-3);
+  background: #fff;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.discovery-empty {
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: #fffdf8;
+  border: 2px dashed var(--parchment-3);
+  font-weight: 800;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+/* Quest cards: 3-state borders + badges */
+.civ-mini-card.status-done { border-color: var(--st-done); }
+.civ-mini-card.status-progress {
+  border-color: var(--st-progress);
+  box-shadow: 0 0 0 3px rgba(31, 111, 224, 0.22), 0 8px 20px rgba(24, 32, 50, 0.12);
+}
+.civ-mini-card.status-new { border-color: #c3c8d0; }
+.civ-mini-card.status-new .civ-mini-thumb img { filter: grayscale(0.55); }
+
+.civ-status-badge {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  padding: 3px 10px 3px 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  font-size: 0.74rem;
+}
+
+.civ-status-badge .status-icon { width: 20px; height: 20px; font-size: 0.72rem; }
+
+.civ-mini-step {
+  margin-top: 4px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #12479a;
+}
+
+/* Map pins: status ring + shape */
+.map-pin.status-progress {
+  border-color: #9cc4ff;
+  box-shadow: 0 0 0 4px var(--st-progress), 0 5px 14px rgba(0, 0, 0, 0.42);
+}
+.map-pin.status-progress::before { border-color: var(--st-progress); }
+.map-pin.status-new {
+  filter: grayscale(0.7);
+  border-color: #d5d9df;
+}
+.map-pin.status-new::before { border-color: #a7afbb; animation: none; }
+
+.pin-status-mark {
+  position: absolute;
+  right: -9px;
+  bottom: -7px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.62rem;
+  font-weight: 900;
+  color: #fff;
+  border: 2px solid #fffdf5;
+  line-height: 1;
+}
+.pin-status-mark.st-progress { background: var(--st-progress); }
+.pin-status-mark.st-new { background: var(--st-new); }
+
+/* Hero cards status */
+.collector-card.status-done { box-shadow: 0 0 0 3px var(--st-done), var(--shadow-md); }
+.collector-card.status-progress {
+  border-color: var(--st-progress) !important;
+  box-shadow: 0 0 0 3px rgba(31, 111, 224, 0.3), var(--shadow-md);
+}
+.collector-status-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  padding: 3px 10px 3px 4px;
+  font-size: 0.74rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+.collector-status-badge .status-icon { width: 20px; height: 20px; font-size: 0.72rem; }
+
+/* Expedition step tracker */
+.exp-step-track {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 22px 0;
+  background: var(--navy);
+}
+.exp-step-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 4px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.08);
+  color: #d9e2f2;
+border: 1.5px solid rgba(255, 255, 255, 0.18);
+}
+.exp-step-chip .status-icon { width: 18px; height: 18px; font-size: 0.66rem; background: #5b6577; }
+.exp-step-chip.filled { color: #bdf0d2; }
+.exp-step-chip.filled .status-icon { background: var(--st-done); border-radius: 5px; }
+.exp-step-chip.current { border-color: #9cc4ff; color: #fff; }
+.exp-step-chip.current .status-icon { background: var(--st-progress); }
+
+@media (max-width: 820px) {
+  .session-inner {
+    padding: 10px 14px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .session-leila { width: 48px; height: 48px; }
+  .session-info { flex: 1 1 calc(100% - 64px); }
+  .session-title { font-size: 1.08rem; }
+  .btn-continue {
+    flex: 1 1 100%;
+    width: 100%;
+    min-height: 52px;
+  }
+  .discovery-chips { flex: 1 1 100%; }
+  .chip { flex: 1 1 calc(50% - 8px); justify-content: center; }
+  .discovery-search { flex: 1 1 100%; }
+  .pin-status-mark { width: 15px; height: 15px; font-size: 0.55rem; right: -7px; bottom: -6px; }
+}
+
+@media (max-width: 380px) {
+  .session-stat { font-size: 0.72rem; padding: 3px 8px; }
 }

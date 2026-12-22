@@ -68,6 +68,30 @@
     </nav>
   </header>
 
+
+  <!-- DAILY SESSION BAR: resume where you left off -->
+  <section class="session-bar" id="session-bar" aria-label="Your daily explorer session">
+    <div class="session-inner">
+      <img src="assets/heroes/leila.png" alt="" class="session-leila" aria-hidden="true">
+      <div class="session-info">
+        <div class="session-kicker" id="session-kicker">TODAY'S EXPEDITION</div>
+        <div class="session-title" id="session-title">Start your first quest!</div>
+        <div class="session-meta">
+          <span class="session-step" id="session-step">Step 1 of 3</span>
+          <span class="session-stat" id="session-goal">Today: 0 of 1 quests done</span>
+          <span class="session-stat" id="session-streak">🔥 0 day streak</span>
+          <span class="session-stat" id="session-total">0 of 15 stamps</span>
+        </div>
+        <div class="session-steps" id="session-steps" aria-hidden="true">
+          <span class="session-step-dot" data-step="1"></span>
+          <span class="session-step-dot" data-step="2"></span>
+          <span class="session-step-dot" data-step="3"></span>
+        </div>
+      </div>
+      <button id="btn-continue-quest" class="btn-continue" type="button">Continue Quest →</button>
+    </div>
+  </section>
+
   <!-- MAIN CONTENT -->
   <main class="app-main">
     <!-- TAB 1: INTERACTIVE WORLD ATLAS -->
@@ -120,6 +144,31 @@
         </div>
         <button id="btn-fly-next" class="btn-gold">Fly There Now! ✈️</button>
       </div>
+
+
+      <!-- GREEN / BLUE / GRAY STATUS LEGEND -->
+      <div class="status-legend" id="quest-status-legend" role="list" aria-label="Quest status key">
+        <span class="legend-title">Quest Key:</span>
+        <span class="legend-pill st-done" role="listitem"><span class="status-icon" aria-hidden="true">✓</span> Completed</span>
+        <span class="legend-pill st-progress" role="listitem"><span class="status-icon" aria-hidden="true">▶</span> In Progress / Up Next</span>
+        <span class="legend-pill st-new" role="listitem"><span class="status-icon" aria-hidden="true">○</span> Not Started</span>
+      </div>
+
+      <!-- QUEST FILTER & DISCOVERY BAR -->
+      <div class="discovery-bar" id="quest-discovery" role="search" aria-label="Find a quest">
+        <div class="discovery-chips" role="group" aria-label="Filter quests by status">
+          <button class="chip active" type="button" data-status="all" aria-pressed="true"><span aria-hidden="true">🗺️</span> All <span class="chip-count" data-count="all">15</span></button>
+          <button class="chip chip-progress" type="button" data-status="progress" aria-pressed="false"><span class="status-icon" aria-hidden="true">▶</span> In Progress <span class="chip-count" data-count="progress">0</span></button>
+          <button class="chip chip-done" type="button" data-status="done" aria-pressed="false"><span class="status-icon" aria-hidden="true">✓</span> Completed <span class="chip-count" data-count="done">0</span></button>
+          <button class="chip chip-new" type="button" data-status="new" aria-pressed="false"><span class="status-icon" aria-hidden="true">○</span> Unexplored <span class="chip-count" data-count="new">0</span></button>
+        </div>
+        <label class="discovery-search">
+          <span class="visually-hidden">Search quests</span>
+          <span class="search-icon" aria-hidden="true">🔎</span>
+          <input id="quest-search" type="search" placeholder="Search quests… e.g. Egypt, pyramids" autocomplete="off">
+        </label>
+      </div>
+      <p class="discovery-empty" id="quest-empty" hidden>No quests match. Try another word or tap <strong>All</strong>! 🧭</p>
 
       <div class="civ-card-grid" id="map-civ-strip" aria-label="Quick Civilization Launcher"></div>
     </section>
@@ -183,6 +232,29 @@
           <button class="pill" data-filter="locked">Locked</button>
         </div>
       </div>
+
+
+      <!-- HERO CARD VAULT: STATUS LEGEND + FILTER & DISCOVERY BAR -->
+      <div class="status-legend" id="vault-status-legend" role="list" aria-label="Hero card status key">
+        <span class="legend-title">Card Key:</span>
+        <span class="legend-pill st-done" role="listitem"><span class="status-icon" aria-hidden="true">✓</span> Collected</span>
+        <span class="legend-pill st-progress" role="listitem"><span class="status-icon" aria-hidden="true">▶</span> Up Next</span>
+        <span class="legend-pill st-new" role="listitem"><span class="status-icon" aria-hidden="true">○</span> Locked</span>
+      </div>
+      <div class="discovery-bar" id="vault-discovery" role="search" aria-label="Find a hero card">
+        <div class="discovery-chips" role="group" aria-label="Filter hero cards by status">
+          <button class="chip active" type="button" data-status="all" aria-pressed="true"><span aria-hidden="true">🃏</span> All <span class="chip-count" data-count="all">17</span></button>
+          <button class="chip chip-progress" type="button" data-status="progress" aria-pressed="false"><span class="status-icon" aria-hidden="true">▶</span> Up Next <span class="chip-count" data-count="progress">0</span></button>
+          <button class="chip chip-done" type="button" data-status="done" aria-pressed="false"><span class="status-icon" aria-hidden="true">✓</span> Collected <span class="chip-count" data-count="done">0</span></button>
+          <button class="chip chip-new" type="button" data-status="new" aria-pressed="false"><span class="status-icon" aria-hidden="true">○</span> Locked <span class="chip-count" data-count="new">0</span></button>
+        </div>
+        <label class="discovery-search">
+          <span class="visually-hidden">Search hero cards</span>
+          <span class="search-icon" aria-hidden="true">🔎</span>
+          <input id="vault-search" type="search" placeholder="Search hero cards… e.g. Imhotep, Rome" autocomplete="off">
+        </label>
+      </div>
+      <p class="discovery-empty" id="vault-empty" hidden>No hero cards match. Try another word or tap <strong>All</strong>! 🃏</p>
 
       <div class="hero-cards-grid" id="hero-cards-grid"></div>
     </section>
@@ -256,6 +328,7 @@
         <button class="exp-tab" data-subtab="lab" role="tab">🧪 Hands-On STEM Lab</button>
       </div>
 
+      <div class="exp-step-track" id="exp-step-track" aria-label="Quest steps"></div>
       <div class="exp-body" id="exp-body"></div>
     </div>
   </div>

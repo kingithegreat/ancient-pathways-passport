@@ -17,7 +17,25 @@
     activeCardFilter: "all",
     activeTab: "map",
     seenWelcome: false,
+    // --- v4 additive fields (optional; legacy saves simply lack them) ---
+    questProgress: {},   // { [epId]: { visited: true, lastStep: "explore"|"quiz"|"lab", stepsSeen: { explore: true, ... } } }
+    lastQuest: null,     // { civId, step }
+    activityDays: [],    // ["YYYY-MM-DD", ...] local days with learning activity (for streak)
   });
+
+  const STEP_ORDER = ["explore", "quiz", "lab"];
+  const STEP_NAMES = { explore: "Explore & Bust Myth", quiz: "Stamp Quiz", lab: "STEM Lab" };
+  const STATUS_META = {
+    done: { icon: "✓", label: "Completed", cls: "st-done" },
+    progress: { icon: "▶", label: "In Progress", cls: "st-progress" },
+    new: { icon: "○", label: "Not Started", cls: "st-new" },
+  };
+
+  // Discovery filters are UI-only (not saved), so saved state stays untouched.
+  let questStatusFilter = "all";
+  let questSearch = "";
+  let vaultStatusFilter = "all";
+  let vaultSearch = "";
 
   let state = loadState();
   let currentCiv = null;
@@ -68,14 +86,28 @@
     audio.play().catch(stopVoiceClip);
   }
 
+  function normalizeState(st) {
+    // Safe fallbacks for legacy saves or hand-edited data.
+    const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
+    for (const k of ["stamps", "bustedMyths", "completedLabs", "labChecks", "questProgress"]) {
+      if (!isObj(st[k])) st[k] = {};
+    }
+    if (!Array.isArray(st.activityDays)) st.activityDays = [];
+    if (st.lastQuest && (!isObj(st.lastQuest) || !DATA.civilizations.some((c) => c.id === st.lastQuest.civId))) {
+      st.lastQuest = null;
+    }
+    if (st.lastQuest && !STEP_ORDER.includes(st.lastQuest.step)) st.lastQuest.step = "explore";
+    return st;
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return DEFAULT_STATE();
+      if (!raw) return normalizeState(DEFAULT_STATE());
       const parsed = JSON.parse(raw);
-      return Object.assign(DEFAULT_STATE(), parsed);
+      return normalizeState(Object.assign(DEFAULT_STATE(), parsed && typeof parsed === "object" ? parsed : {}));
     } catch (_) {
-      return DEFAULT_STATE();
+      return normalizeState(DEFAULT_STATE());
     }
   }
 
@@ -87,6 +119,190 @@
 
   function todayISO() {
     return new Date().toISOString().slice(0, 10);
+  }
+
+  function localISO(d = new Date()) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function markActivityToday() {
+    const t = localISO();
+    if (!state.activityDays.includes(t)) {
+      state.activityDays.push(t);
+      if (state.activityDays.length > 400) state.activityDays = state.activityDays.slice(-400);
+    }
+  }
+
+  /* ===== QUEST STATUS (Green / Blue / Gray) ===== */
+  function civById(id) {
+    return DATA.civilizations.find((c) => c.id === id) || null;
+  }
+
+  function progressOf(civId) {
+    const p = state.questProgress[civId];
+    return p && typeof p === "object" ? p : null;
+  }
+
+  function hasStarted(civ) {
+    if (progressOf(civ.id)) return true;
+    if (state.bustedMyths[civ.id] || state.completedLabs[civ.id]) return true;
+    const checks = state.labChecks[civ.id];
+    return Boolean(checks && typeof checks === "object" && Object.values(checks).some(Boolean));
+  }
+
+  function recommendedNextCiv() {
+    return DATA.civilizations.find((c) => !state.stamps[c.id]) || null;
+  }
+
+  function questStatus(civ) {
+    if (state.stamps[civ.id]) return "done";
+    if (hasStarted(civ)) return "progress";
+    const next = recommendedNextCiv();
+    if (next && next.id === civ.id) return "progress";
+    return "new";
+  }
+
+  function isUpNextOnly(civ) {
+    const next = recommendedNextCiv();
+    return !state.stamps[civ.id] && !hasStarted(civ) && next && next.id === civ.id;
+  }
+
+  function questStep(civ) {
+    const p = progressOf(civ.id);
+    if (p && STEP_ORDER.includes(p.lastStep)) return p.lastStep;
+    if (state.stamps[civ.id]) return "lab";
+    if (state.bustedMyths[civ.id]) return "quiz";
+    return "explore";
+  }
+
+  function stepNumber(step) {
+    return STEP_ORDER.indexOf(step) + 1;
+  }
+
+  function stepDone(civ, step) {
+    if (step === "explore") return Boolean(state.bustedMyths[civ.id] || state.stamps[civ.id]);
+    if (step === "quiz") return Boolean(state.stamps[civ.id]);
+    if (step === "lab") return Boolean(state.completedLabs[civ.id]);
+    return false;
+  }
+
+  function recordQuestVisit(civ, step) {
+    if (!civ) return;
+    const safeStep = STEP_ORDER.includes(step) ? step : "explore";
+    const prev = progressOf(civ.id) || {};
+    const stepsSeen = prev.stepsSeen && typeof prev.stepsSeen === "object" ? prev.stepsSeen : {};
+    stepsSeen[safeStep] = true;
+    state.questProgress[civ.id] = Object.assign({}, prev, { visited: true, lastStep: safeStep, stepsSeen });
+    state.lastQuest = { civId: civ.id, step: safeStep };
+    markActivityToday();
+    saveState();
+  }
+
+  function statusBadgeHtml(status, extraCls = "", labelOverride = null) {
+    const m = STATUS_META[status];
+    return `<span class="status-badge ${m.cls} ${extraCls}"><span class="status-icon" aria-hidden="true">${m.icon}</span>${labelOverride || m.label}</span>`;
+  }
+
+  function streakDays() {
+    const days = new Set([...(state.activityDays || [])]);
+    // Stamp dates are stored as UTC ISO dates by earlier versions; accept both.
+    Object.values(state.stamps || {}).forEach((d) => {
+      if (typeof d === "string") days.add(d);
+    });
+    const cursor = new Date();
+    if (!days.has(localISO(cursor)) && !days.has(cursor.toISOString().slice(0, 10))) {
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    let streak = 0;
+    for (let i = 0; i < 400; i++) {
+      if (days.has(localISO(cursor)) || days.has(cursor.toISOString().slice(0, 10))) {
+        streak += 1;
+        cursor.setDate(cursor.getDate() - 1);
+      } else break;
+    }
+    return streak;
+  }
+
+  function stampsToday() {
+    const local = localISO();
+    const utc = todayISO();
+    return Object.values(state.stamps || {}).filter((d) => d === local || d === utc).length;
+  }
+
+  function continueTarget() {
+    const last = state.lastQuest && civById(state.lastQuest.civId);
+    if (last && !state.stamps[last.id]) {
+      return { civ: last, step: STEP_ORDER.includes(state.lastQuest.step) ? state.lastQuest.step : questStep(last), mode: "resume" };
+    }
+    // Prefer a started-but-unfinished quest if the last one is already stamped.
+    const started = DATA.civilizations.find((c) => !state.stamps[c.id] && hasStarted(c));
+    if (started) return { civ: started, step: questStep(started), mode: last ? "resume" : "resume" };
+    const next = recommendedNextCiv();
+    if (next) return { civ: next, step: questStep(next) === "explore" ? "explore" : questStep(next), mode: hasStarted(next) ? "resume" : "next" };
+    if (last) return { civ: last, step: state.lastQuest.step || "explore", mode: "done" };
+    return { civ: DATA.civilizations[0], step: "explore", mode: "done" };
+  }
+
+  function renderSessionBar() {
+    const bar = document.getElementById("session-bar");
+    if (!bar) return;
+    const t = continueTarget();
+    const civ = t.civ;
+    const n = stepNumber(t.step);
+    const total = DATA.civilizations.length;
+    const count = stampCount();
+    const kicker = document.getElementById("session-kicker");
+    const title = document.getElementById("session-title");
+    const stepEl = document.getElementById("session-step");
+    const btn = document.getElementById("btn-continue-quest");
+
+    if (count === total) {
+      kicker.textContent = "ALL QUESTS COMPLETE!";
+      title.textContent = "You're a Master Time-Traveler! 🎉";
+      stepEl.textContent = `Revisit ${civ.name} • Step ${n} of 3`;
+      btn.textContent = "Revisit Quest →";
+    } else if (t.mode === "resume") {
+      kicker.textContent = "PICK UP WHERE YOU LEFT OFF";
+      title.textContent = `${civ.name} (${civ.era})`;
+      stepEl.textContent = `▶ Step ${n} of 3: ${STEP_NAMES[t.step]}`;
+      btn.textContent = "Continue Quest →";
+    } else {
+      kicker.textContent = count === 0 ? "START YOUR FIRST QUEST" : "YOUR NEXT QUEST";
+      title.textContent = `${civ.name} (${civ.era})`;
+      stepEl.textContent = `▶ Step ${n} of 3: ${STEP_NAMES[t.step]}`;
+      btn.textContent = count === 0 ? "Start Quest →" : "Continue Quest →";
+    }
+    btn.dataset.civ = civ.id;
+    btn.dataset.step = t.step;
+
+    const goal = 1;
+    const today = Math.min(stampsToday(), goal);
+    document.getElementById("session-goal").textContent =
+      stampsToday() >= goal ? `✓ Today: ${stampsToday()} of ${goal} quest goal done!` : `Today: ${today} of ${goal} quest goal`;
+    const streak = streakDays();
+    document.getElementById("session-streak").textContent = `🔥 ${streak} day streak`;
+    document.getElementById("session-total").textContent = `${count} of ${total} stamps`;
+
+    document.querySelectorAll("#session-steps .session-step-dot").forEach((dot) => {
+      const i = Number(dot.dataset.step);
+      const st = STEP_ORDER[i - 1];
+      dot.classList.toggle("filled", stepDone(civ, st));
+      dot.classList.toggle("current", i === n && !stepDone(civ, st));
+    });
+  }
+
+  function renderExpStepTrack() {
+    const track = document.getElementById("exp-step-track");
+    if (!track || !currentCiv) return;
+    const civ = currentCiv;
+    track.innerHTML = STEP_ORDER.map((st, i) => {
+      const done = stepDone(civ, st);
+      const cur = st === currentSubtab;
+      return `<span class="exp-step-chip${done ? " filled" : ""}${cur ? " current" : ""}"><span class="status-icon" aria-hidden="true">${done ? "✓" : i + 1}</span>Step ${i + 1}: ${STEP_NAMES[st]}</span>`;
+    }).join("");
   }
 
   function getRank(stampCount) {
@@ -175,6 +391,7 @@
         : `${nextCiv.name} (${nextCiv.era})`;
     document.getElementById("btn-fly-next").textContent =
       count === DATA.civilizations.length ? "View Certificate 🎓" : "Fly There Now! ✈️";
+    renderSessionBar();
   }
 
   function switchTab(tab) {
@@ -191,6 +408,7 @@
     if (tab === "cards") renderHeroCards();
     if (tab === "certificate") renderCertificateTab();
     if (tab === "map") renderWorldMap();
+    renderSessionBar();
   }
 
   /* ===== TAB 1: WORLD ATLAS ===== */
@@ -214,39 +432,79 @@
     pinsLayer.innerHTML = "";
     strip.innerHTML = "";
 
+    const q = questSearch.trim().toLowerCase();
+    const counts = { all: 0, progress: 0, done: 0, new: 0 };
+    let shown = 0;
+
     DATA.civilizations.forEach((civ) => {
-      const visible = filter === "all" || String(civ.season) === filter;
+      const inSeason = filter === "all" || String(civ.season) === filter;
       const stamped = Boolean(state.stamps[civ.id]);
+      const status = questStatus(civ);
+      const meta = STATUS_META[status];
+      const label = isUpNextOnly(civ) ? "Up Next" : meta.label;
+      const matchesSearch = !q || questSearchText(civ).includes(q);
+      const matchesStatus = questStatusFilter === "all" || questStatusFilter === status;
+      const visible = inSeason && matchesSearch;
+      const cardVisible = visible && matchesStatus;
+
+      if (inSeason) {
+        counts.all += 1;
+        counts[status] += 1;
+      }
 
       const pin = document.createElement("button");
-      pin.className = `map-pin${stamped ? " stamped" : ""}${visible ? "" : " dimmed"}`;
+      pin.className = `map-pin status-${status}${stamped ? " stamped" : ""}${visible && matchesStatus ? "" : " dimmed"}`;
       pin.style.left = `${civ.xy[0] * 100}%`;
       pin.style.top = `${civ.xy[1] * 100}%`;
       pin.style.setProperty("--pin-color", civ.color);
       pin.dataset.ep = civ.id;
-      pin.setAttribute("aria-label", `${civ.name}, ${civ.era}${stamped ? " (Stamped)" : ""}`);
-      pin.innerHTML = `${stamped ? "✓" : civ.order}<span class="pin-tooltip">${civ.name} • ${civ.era}</span>`;
+      pin.dataset.status = status;
+      pin.setAttribute("aria-label", `${civ.name}, ${civ.era} (${label})`);
+      pin.innerHTML = `${stamped ? "✓" : civ.order}${stamped ? "" : `<span class="pin-status-mark ${meta.cls}" aria-hidden="true">${meta.icon}</span>`}<span class="pin-tooltip">${civ.name} • ${civ.era} • ${meta.icon} ${label}</span>`;
       pin.addEventListener("click", () => flyToAndOpen(civ));
       pinsLayer.appendChild(pin);
 
-      if (!visible) return;
+      if (!cardVisible) return;
+      shown += 1;
+      const step = questStep(civ);
       const card = document.createElement("button");
-      card.className = `civ-mini-card${stamped ? " stamped" : ""}`;
+      card.className = `civ-mini-card status-${status}${stamped ? " stamped" : ""}`;
+      card.dataset.status = status;
+      card.dataset.ep = civ.id;
       card.style.setProperty("--civ-color", civ.color);
+      card.setAttribute("aria-label", `${civ.name}, ${civ.era}: ${label}`);
       card.innerHTML = `
         <div class="civ-mini-thumb">
           <img src="${civ.plate}" alt="${civ.name}" loading="lazy">
           <span class="civ-mini-badge">${civ.code} • ${civ.era}</span>
-          ${stamped ? '<span class="civ-mini-check" aria-label="Stamped">✓</span>' : ""}
+          ${statusBadgeHtml(status, "civ-status-badge", label)}
         </div>
         <div class="civ-mini-body">
           <h3>${civ.name}</h3>
           <p>${civ.guest} • ${civ.region}</p>
+          ${status === "progress" && hasStarted(civ) ? `<div class="civ-mini-step">▶ Step ${stepNumber(step)} of 3: ${STEP_NAMES[step]}</div>` : ""}
         </div>
       `;
       card.addEventListener("click", () => flyToAndOpen(civ));
       strip.appendChild(card);
     });
+
+    document.querySelectorAll("#quest-discovery .chip").forEach((chip) => {
+      const on = chip.dataset.status === questStatusFilter;
+      chip.classList.toggle("active", on);
+      chip.setAttribute("aria-pressed", on ? "true" : "false");
+      const c = chip.querySelector(".chip-count");
+      if (c) c.textContent = String(counts[chip.dataset.status] ?? 0);
+    });
+    const empty = document.getElementById("quest-empty");
+    if (empty) empty.hidden = shown !== 0;
+  }
+
+  function questSearchText(civ) {
+    return [
+      civ.name, civ.region, civ.era, civ.code, civ.guest, civ.role, `season ${civ.season}`,
+      civ.myth && civ.myth.claim, civ.lab && civ.lab.title, ...(civ.vocab || []),
+    ].filter(Boolean).join(" ").toLowerCase();
   }
 
   function flyToAndOpen(civ) {
@@ -321,6 +579,9 @@
     renderExpeditionPills();
     renderExpeditionSubtabs();
     renderExpeditionBody();
+    recordQuestVisit(civ, currentSubtab);
+    renderExpStepTrack();
+    renderSessionBar();
 
     modal.hidden = false;
     document.body.style.overflow = "hidden";
@@ -334,6 +595,7 @@
     renderWorldMap();
     if (state.activeTab === "stamps") renderStampBook();
     if (state.activeTab === "cards") renderHeroCards();
+    renderSessionBar();
   }
 
   function renderExpeditionPills() {
@@ -355,6 +617,7 @@
 
   function renderExpeditionBody() {
     if (!currentCiv) return;
+    renderExpStepTrack();
     const body = document.getElementById("exp-body");
     const civ = currentCiv;
 
@@ -421,6 +684,7 @@
           SFX.playStamp();
           if (!state.bustedMyths[civ.id]) {
             state.bustedMyths[civ.id] = true;
+            markActivityToday();
             addStars(15);
           }
           renderExpeditionBody();
@@ -437,6 +701,7 @@
       document.getElementById("btn-go-quiz").addEventListener("click", () => {
         SFX.playClick();
         currentSubtab = "quiz";
+        recordQuestVisit(civ, "quiz");
         renderExpeditionSubtabs();
         renderExpeditionBody();
       });
@@ -472,6 +737,7 @@
         });
         document.getElementById("btn-go-lab").addEventListener("click", () => {
           currentSubtab = "lab";
+          if (currentCiv) recordQuestVisit(currentCiv, "lab");
           renderExpeditionSubtabs();
           renderExpeditionBody();
         });
@@ -537,6 +803,7 @@
               const isNew = !state.stamps[civ.id];
               if (isNew) {
                 state.stamps[civ.id] = todayISO();
+                markActivityToday();
                 state.stars += 100;
                 saveState();
                 updateHUD();
@@ -593,6 +860,7 @@
         cb.addEventListener("change", () => {
           state.labChecks[civ.id] = state.labChecks[civ.id] || {};
           state.labChecks[civ.id][cb.dataset.mat] = cb.checked;
+          if (cb.checked) markActivityToday();
           saveState();
           SFX.playClick();
         });
@@ -601,6 +869,7 @@
       document.getElementById("btn-complete-lab").addEventListener("click", () => {
         if (!state.completedLabs[civ.id]) {
           state.completedLabs[civ.id] = true;
+          markActivityToday();
           addStars(50);
           SFX.playFanfare();
           launchConfetti(1400);
@@ -985,6 +1254,19 @@
     return card.epId === null || Boolean(state.stamps[card.epId]);
   }
 
+  function cardStatus(card) {
+    if (isCardUnlocked(card)) return "done";
+    const civ = card.epId ? civById(card.epId) : null;
+    if (civ && questStatus(civ) === "progress") return "progress";
+    return "new";
+  }
+
+  function cardSearchText(card) {
+    const civ = card.epId ? civById(card.epId) : null;
+    return [card.name, card.region, card.era, card.role, civ && civ.name, civ && civ.code]
+      .filter(Boolean).join(" ").toLowerCase();
+  }
+
   function renderHeroCards() {
     const grid = document.getElementById("hero-cards-grid");
     const filter = state.activeCardFilter;
@@ -993,18 +1275,40 @@
       p.classList.toggle("active", p.dataset.filter === filter);
     });
 
+    const vq = vaultSearch.trim().toLowerCase();
+    const vcounts = { all: 0, progress: 0, done: 0, new: 0 };
     const filtered = DATA.heroCards.filter((card) => {
       const unlocked = isCardUnlocked(card);
-      if (filter === "unlocked") return unlocked;
-      if (filter === "locked") return !unlocked;
+      if (filter === "unlocked" && !unlocked) return false;
+      if (filter === "locked" && unlocked) return false;
+      return true;
+    }).filter((card) => {
+      const status = cardStatus(card);
+      vcounts.all += 1;
+      vcounts[status] += 1;
+      if (vaultStatusFilter !== "all" && vaultStatusFilter !== status) return false;
+      if (vq && !cardSearchText(card).includes(vq)) return false;
       return true;
     });
+
+    document.querySelectorAll("#vault-discovery .chip").forEach((chip) => {
+      const on = chip.dataset.status === vaultStatusFilter;
+      chip.classList.toggle("active", on);
+      chip.setAttribute("aria-pressed", on ? "true" : "false");
+      const c = chip.querySelector(".chip-count");
+      if (c) c.textContent = String(vcounts[chip.dataset.status] ?? 0);
+    });
+    const vempty = document.getElementById("vault-empty");
+    if (vempty) vempty.hidden = filtered.length !== 0;
 
     grid.innerHTML = filtered
       .map((card) => {
         const unlocked = isCardUnlocked(card);
+        const status = cardStatus(card);
+        const vlabel = status === "progress" ? "Up Next" : status === "done" ? "Collected" : "Locked";
         return `
-          <div class="collector-card${unlocked ? "" : " locked"}" data-card="${card.id}" style="--card-color:${card.color};">
+          <div class="collector-card${unlocked ? "" : " locked"} status-${status}" data-card="${card.id}" data-status="${status}" style="--card-color:${card.color};" aria-label="${unlocked ? card.name : "Mystery hero"}: ${vlabel}">
+            ${statusBadgeHtml(status, "collector-status-badge", vlabel)}
             <div class="collector-card-art">
               <img src="${card.image}" alt="${unlocked ? card.name : "Locked Hero"}" loading="lazy">
             </div>
@@ -1129,6 +1433,38 @@
       });
     });
 
+    document.getElementById("btn-continue-quest").addEventListener("click", () => {
+      const btn = document.getElementById("btn-continue-quest");
+      const civ = civById(btn.dataset.civ) || continueTarget().civ;
+      const step = STEP_ORDER.includes(btn.dataset.step) ? btn.dataset.step : "explore";
+      SFX.playChime();
+      if (state.activeTab !== "map") switchTab("map");
+      openExpedition(civ, step);
+    });
+
+    document.querySelectorAll("#quest-discovery .chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        questStatusFilter = chip.dataset.status;
+        SFX.playClick();
+        renderWorldMap();
+      });
+    });
+    document.getElementById("quest-search").addEventListener("input", (e) => {
+      questSearch = e.target.value;
+      renderWorldMap();
+    });
+    document.querySelectorAll("#vault-discovery .chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        vaultStatusFilter = chip.dataset.status;
+        SFX.playClick();
+        renderHeroCards();
+      });
+    });
+    document.getElementById("vault-search").addEventListener("input", (e) => {
+      vaultSearch = e.target.value;
+      renderHeroCards();
+    });
+
     document.getElementById("btn-fly-next").addEventListener("click", () => {
       const nextCiv = DATA.civilizations.find((c) => !state.stamps[c.id]);
       if (nextCiv) flyToAndOpen(nextCiv);
@@ -1166,8 +1502,10 @@
         stopVoiceClip();
         SFX.playClick();
         currentSubtab = tab.dataset.subtab;
+        if (currentCiv) recordQuestVisit(currentCiv, currentSubtab);
         renderExpeditionSubtabs();
         renderExpeditionBody();
+        renderSessionBar();
       });
     });
 
@@ -1239,6 +1577,7 @@
       renderStampBook();
       renderHeroCards();
       renderCertificateTab();
+      renderSessionBar();
       SFX.playClick();
     });
 
@@ -1259,6 +1598,7 @@
     renderStampBook();
     renderHeroCards();
     renderCertificateTab();
+    renderSessionBar();
     if (state.activeTab && state.activeTab !== "map") {
       switchTab(state.activeTab);
     }
