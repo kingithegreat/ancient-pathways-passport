@@ -49,6 +49,10 @@
           <strong id="hud-star-count">0</strong>
         </div>
 
+        <button id="btn-open-sync" class="hud-sync-btn" type="button" aria-haspopup="dialog" aria-controls="sync-modal" title="Save, back up, or move your Passport to another device">
+          <span aria-hidden="true">💾</span><span>Save &amp; Sync</span>
+        </button>
+
         <button id="btn-sound-toggle" class="hud-icon-btn" aria-label="Toggle sound effects" title="Toggle sound effects">
           <span id="sound-icon">🔊</span>
         </button>
@@ -372,6 +376,41 @@
         <button id="btn-cancel-reset" class="btn-teal-sm">Keep My Stamps</button>
         <button id="btn-confirm-reset" class="btn-coral-sm">Yes, Reset Everything</button>
       </div>
+    </div>
+  </div>
+
+  <!-- BACKUP & SYNC MODAL -->
+  <div id="sync-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sync-title" hidden>
+    <div class="sync-dialog">
+      <button id="btn-close-sync" class="modal-close" type="button" aria-label="Close Save &amp; Sync">✕</button>
+      <h2 id="sync-title" class="sync-title">💾 Save &amp; Sync Your Passport</h2>
+      <p class="sync-intro">Back up your stamps, stars, and quest steps, or move them to another phone, tablet, or computer. Nothing leaves this device unless you copy or download it.</p>
+
+      <section class="sync-section" aria-labelledby="sync-export-heading">
+        <h3 id="sync-export-heading">1. Save a Backup</h3>
+        <label class="sync-label" for="sync-code-out">Your Sync Code</label>
+        <textarea id="sync-code-out" class="sync-code" readonly rows="3" spellcheck="false" aria-describedby="sync-code-hint"></textarea>
+        <p id="sync-code-hint" class="sync-hint">Copy this code and paste it into Save &amp; Sync on the other device.</p>
+        <div class="sync-btns">
+          <button id="btn-copy-sync" class="btn-gold sync-btn" type="button">📋 Copy Sync Code</button>
+          <button id="btn-download-backup" class="btn-teal sync-btn" type="button">⬇️ Download .json Backup</button>
+        </div>
+      </section>
+
+      <section class="sync-section" aria-labelledby="sync-import-heading">
+        <h3 id="sync-import-heading">2. Restore a Backup</h3>
+        <label class="sync-label" for="sync-code-in">Paste a Sync Code (starts with APP1:) or backup text</label>
+        <textarea id="sync-code-in" class="sync-code" rows="3" spellcheck="false" placeholder="APP1:..."></textarea>
+        <div class="sync-btns">
+          <button id="btn-restore-sync" class="btn-gold sync-btn" type="button">🔄 Restore Sync Code</button>
+          <label class="btn-teal sync-btn sync-file-label" for="sync-file-input">📂 Upload .json Backup</label>
+          <input id="sync-file-input" class="visually-hidden" type="file" accept=".json,application/json,text/plain">
+        </div>
+        <p class="sync-hint">Restoring replaces the progress saved in this browser with the backup.</p>
+      </section>
+
+      <p id="sync-status" class="sync-status" role="status" aria-live="polite"></p>
+      <button id="btn-done-sync" class="btn-teal sync-btn" type="button">Done</button>
     </div>
   </div>
 

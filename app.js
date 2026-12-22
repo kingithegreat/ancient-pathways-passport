@@ -373,6 +373,200 @@
     requestAnimationFrame(tick);
   }
 
+
+  /* ===== BACKUP & SYNC (APP1 Sync Code + .json backup) ===== */
+  const SYNC_PREFIX = "APP1:";
+  const KNOWN_STATE_KEYS = [
+    "explorerName", "stamps", "bustedMyths", "completedLabs", "labChecks", "stars",
+    "activeSeasonFilter", "activeCardFilter", "activeTab", "seenWelcome",
+    "questProgress", "lastQuest", "activityDays",
+  ];
+
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(bin);
+  }
+
+  function base64ToUtf8(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  }
+
+  function buildSyncCode() {
+    return SYNC_PREFIX + utf8ToBase64(JSON.stringify(state));
+  }
+
+  function backupFileName() {
+    return `explorer-passport-backup-${localISO()}.json`;
+  }
+
+  // Returns { ok: true, data } or { ok: false, message }. Never touches saved progress.
+  function parseBackupText(text) {
+    const friendly = "Hmm, that doesn't look like an Explorer Passport backup. Check you copied the whole Sync Code (it starts with APP1:) or picked the right .json file. Your progress is safe and unchanged. 🧭";
+    let raw = String(text || "").trim();
+    if (!raw) return { ok: false, message: "Paste a Sync Code or choose a .json backup first. Your progress is unchanged." };
+    if (raw.charCodeAt(0) === 0xfeff) raw = raw.slice(1).trim();
+    let jsonText = raw;
+    if (/^APP1:/i.test(raw)) {
+      const body = raw.slice(5).replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/");
+      try {
+        jsonText = base64ToUtf8(body + "=".repeat((4 - (body.length % 4)) % 4));
+      } catch (_) {
+        return { ok: false, message: friendly };
+      }
+    } else if (!raw.startsWith("{")) {
+      return { ok: false, message: friendly };
+    }
+    let data;
+    try {
+      data = JSON.parse(jsonText);
+    } catch (_) {
+      return { ok: false, message: friendly };
+    }
+    // Accept a wrapped file { app, state } as well as the plain state object.
+    if (data && typeof data === "object" && !Array.isArray(data) && data.state && typeof data.state === "object" && !Array.isArray(data.state)) {
+      data = data.state;
+    }
+    if (!data || typeof data !== "object" || Array.isArray(data)) return { ok: false, message: friendly };
+    if (!KNOWN_STATE_KEYS.some((k) => Object.prototype.hasOwnProperty.call(data, k))) return { ok: false, message: friendly };
+    const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
+    if ("explorerName" in data && typeof data.explorerName !== "string") return { ok: false, message: friendly };
+    if ("stars" in data && !(typeof data.stars === "number" && Number.isFinite(data.stars) && data.stars >= 0)) return { ok: false, message: friendly };
+    for (const k of ["stamps", "bustedMyths", "completedLabs", "labChecks", "questProgress"]) {
+      if (k in data && !isObj(data[k])) return { ok: false, message: friendly };
+    }
+    if ("activityDays" in data && !Array.isArray(data.activityDays)) return { ok: false, message: friendly };
+    if ("lastQuest" in data && data.lastQuest !== null && !isObj(data.lastQuest)) return { ok: false, message: friendly };
+    if (isObj(data.stamps)) {
+      const ids = new Set(DATA.civilizations.map((c) => c.id));
+      for (const [id, v] of Object.entries(data.stamps)) {
+        if (!ids.has(id) || typeof v !== "string") return { ok: false, message: friendly };
+      }
+    }
+    return { ok: true, data };
+  }
+
+  function setSyncStatus(msg, kind) {
+    const el = document.getElementById("sync-status");
+    el.textContent = msg || "";
+    el.classList.toggle("ok", kind === "ok");
+    el.classList.toggle("err", kind === "err");
+  }
+
+  function refreshSyncOutput() {
+    document.getElementById("sync-code-out").value = buildSyncCode();
+  }
+
+  function openSyncModal() {
+    SFX.playClick();
+    refreshSyncOutput();
+    document.getElementById("sync-code-in").value = "";
+    document.getElementById("sync-file-input").value = "";
+    setSyncStatus("", "");
+    document.getElementById("sync-modal").hidden = false;
+    document.body.style.overflow = "hidden";
+    document.getElementById("btn-copy-sync").focus();
+  }
+
+  function closeSyncModal() {
+    document.getElementById("sync-modal").hidden = true;
+    if (document.getElementById("expedition-modal").hidden) document.body.style.overflow = "";
+  }
+
+  function applyBackup(data) {
+    const restored = normalizeState(Object.assign(DEFAULT_STATE(), data));
+    if (typeof restored.stars !== "number") restored.stars = 0;
+    if (typeof restored.explorerName !== "string") restored.explorerName = "";
+    state = restored;
+    saveState();
+    questStatusFilter = "all";
+    vaultStatusFilter = "all";
+    updateHUD();
+    renderWorldMap();
+    renderStampBook();
+    renderHeroCards();
+    renderCertificateTab();
+    renderSessionBar();
+    const tabs = ["map", "stamps", "games", "cards", "certificate"];
+    const tab = tabs.includes(state.activeTab) ? state.activeTab : "map";
+    document.querySelectorAll(".nav-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+    document.querySelectorAll(".tab-panel").forEach((pn) => pn.classList.toggle("active", pn.id === `tab-${tab}`));
+    refreshSyncOutput();
+  }
+
+  function restoreFromText(text, sourceLabel) {
+    const res = parseBackupText(text);
+    if (!res.ok) {
+      setSyncStatus(res.message, "err");
+      SFX.playWrong();
+      return false;
+    }
+    applyBackup(res.data);
+    const n = stampCount();
+    setSyncStatus(`✅ Restored from ${sourceLabel}! ${state.explorerName || "Young Explorer"} has ${n} of ${DATA.civilizations.length} stamps and ${state.stars.toLocaleString()} stars.`, "ok");
+    SFX.playFanfare();
+    launchConfetti(1400);
+    return true;
+  }
+
+  async function copySyncCode() {
+    const out = document.getElementById("sync-code-out");
+    const btn = document.getElementById("btn-copy-sync");
+    refreshSyncOutput();
+    let copied = false;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(out.value);
+        copied = true;
+      }
+    } catch (_) {}
+    if (!copied) {
+      try {
+        out.focus();
+        out.select();
+        out.setSelectionRange(0, out.value.length);
+        copied = document.execCommand("copy");
+      } catch (_) {}
+    }
+    if (copied) {
+      btn.textContent = "✅ Copied!";
+      setSyncStatus("Copied! Paste it into Save & Sync on the other device.", "ok");
+      SFX.playChime();
+      setTimeout(() => { btn.textContent = "📋 Copy Sync Code"; }, 2200);
+    } else {
+      setSyncStatus("Couldn't copy automatically — the code is selected, so copy it with Ctrl+C or long-press → Copy.", "err");
+    }
+  }
+
+  function downloadBackup() {
+    try {
+      const payload = JSON.stringify(
+        { app: "ancient-pathways-passport", schema: "APP1", storageKey: STORAGE_KEY, exportedAt: new Date().toISOString(), state },
+        null,
+        2
+      );
+      const blob = new Blob([payload], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = backupFileName();
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      setSyncStatus(`⬇️ Saved ${backupFileName()} to your downloads.`, "ok");
+      SFX.playChime();
+    } catch (_) {
+      setSyncStatus("Couldn't download the file. Use Copy Sync Code instead.", "err");
+    }
+  }
+
   /* ===== HUD & NAVIGATION ===== */
   function updateHUD() {
     const count = stampCount();
@@ -1402,6 +1596,29 @@
     });
     document.getElementById("brand-home").addEventListener("click", () => switchTab("map"));
 
+    document.getElementById("btn-open-sync").addEventListener("click", openSyncModal);
+    document.getElementById("btn-close-sync").addEventListener("click", closeSyncModal);
+    document.getElementById("btn-done-sync").addEventListener("click", closeSyncModal);
+    document.getElementById("sync-modal").addEventListener("click", (e) => {
+      if (e.target.id === "sync-modal") closeSyncModal();
+    });
+    document.getElementById("btn-copy-sync").addEventListener("click", copySyncCode);
+    document.getElementById("btn-download-backup").addEventListener("click", downloadBackup);
+    document.getElementById("btn-restore-sync").addEventListener("click", () => {
+      restoreFromText(document.getElementById("sync-code-in").value, "your Sync Code");
+    });
+    document.getElementById("sync-file-input").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        restoreFromText(String(reader.result || ""), `“${file.name}”`);
+        e.target.value = "";
+      };
+      reader.onerror = () => setSyncStatus("Couldn't read that file. Your progress is unchanged.", "err");
+      reader.readAsText(file);
+    });
+
     document.getElementById("btn-sound-toggle").addEventListener("click", () => {
       SFX.toggleMute();
       updateHUD();
@@ -1587,6 +1804,7 @@
         document.getElementById("card-detail-modal").hidden = true;
         document.getElementById("stamp-celebration").hidden = true;
         document.getElementById("confirm-modal").hidden = true;
+        if (!document.getElementById("sync-modal").hidden) closeSyncModal();
       }
     });
   }

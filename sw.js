@@ -1,4 +1,4 @@
-const CACHE_NAME = "ap-passport-v4";
+const CACHE_NAME = "ap-passport-v5";
 const CORE_ASSETS = [
   "./",
   "./index.html",
